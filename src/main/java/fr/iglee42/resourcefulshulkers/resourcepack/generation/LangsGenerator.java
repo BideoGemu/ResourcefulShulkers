@@ -10,6 +10,7 @@ import net.minecraft.ChatFormatting;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -20,16 +21,18 @@ public class LangsGenerator {
     public static void generate() {
 
         TypesManager.forEachType(type->{
-            langs.put("entity."+ RSIds.MODID+"."+type.definition().id().getPath().toLowerCase()+"_shulker", type.definition().name() + " §rShulker");
-            langs.put("item."+ RSIds.MODID+"."+type.definition().id().getPath().toLowerCase()+"_essence", type.definition().name() + " §rEssence");
+            String name = type.definition().name().replaceAll("§", "\u00A7");
+            langs.put("entity."+ RSIds.MODID+"."+type.definition().id().getPath().toLowerCase()+"_shulker", name + " \u00A7rShulker");
+            langs.put("item."+ RSIds.MODID+"."+type.definition().id().getPath().toLowerCase()+"_essence", name + " \u00A7rEssence");
         });
 
         ShulkersManager.forEachShulker(shulker->{
             String color = (shulker.definition().name().contains("§") ? "" : closestFormatting(shulker.definition().color())).toString();
-            langs.put("entity."+ RSIds.MODID+"."+shulker.definition().id().getPath().toLowerCase()+"_shulker_bullet", color+shulker.definition().name() + " §rShulker Bullet");
-            langs.put("entity."+ RSIds.MODID+"."+shulker.definition().id().getPath().toLowerCase()+"_shulker", color+shulker.definition().name() + " §rShulker");
-            langs.put("item."+ RSIds.MODID+"."+shulker.definition().id().getPath().toLowerCase()+"_shell", color + shulker.definition().name()+ " §rShulker Shell");
-            langs.put("block."+ RSIds.MODID+"."+shulker.definition().id().getPath().toLowerCase()+"_generating_box", color + shulker.definition().name()+ " §rGenerating Box");
+            String name = shulker.definition().name().replaceAll("§","\u00A7");
+            langs.put("entity."+ RSIds.MODID+"."+shulker.definition().id().getPath().toLowerCase()+"_shulker_bullet", color+name + " \u00A7rShulker Bullet");
+            langs.put("entity."+ RSIds.MODID+"."+shulker.definition().id().getPath().toLowerCase()+"_shulker", color+name + " \u00A7rShulker");
+            langs.put("item."+ RSIds.MODID+"."+shulker.definition().id().getPath().toLowerCase()+"_shell", color + name+ " \u00A7rShulker Shell");
+            langs.put("block."+ RSIds.MODID+"."+shulker.definition().id().getPath().toLowerCase()+"_generating_box", color + name+ " \u00A7rGenerating Box");
         });
 
         writeFile();
@@ -37,7 +40,7 @@ public class LangsGenerator {
 
     private static void writeFile(){
         try {
-            FileWriter writer = new FileWriter(new File(PathConstant.LANGS_PATH.toFile(), "en_us.json"));
+            FileWriter writer = new FileWriter(new File(PathConstant.LANGS_PATH.toFile(), "en_us.json"), StandardCharsets.UTF_8);
             writer.write("{\n");
             AtomicInteger index = new AtomicInteger(-1);
             langs.forEach((key,translation) -> {
