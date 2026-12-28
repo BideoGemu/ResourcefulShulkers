@@ -24,7 +24,8 @@ public class RSDataGenerator {
         ExistingFileHelper helper = event.getExistingFileHelper();
         CompletableFuture<HolderLookup.Provider> registries = event.getLookupProvider();
 
-        event.addProvider(new RSItemTagsProvider(output, registries, helper));
+        var blockTagsProvider = event.addProvider(new RSBlockTagsProvider(output, registries, helper));
+        event.addProvider(new RSItemTagsProvider(output, registries, blockTagsProvider.contentsGetter(), helper));
         event.addProvider(new RSEntityTagsProvider(output, registries, helper));
         event.addProvider(new RSBlockStatesProvider(output, helper));
         event.addProvider(new RSItemModelProvider(output, helper));
